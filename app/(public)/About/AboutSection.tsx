@@ -31,7 +31,7 @@ const features = [
 
 const stats = [
   {
-    value: "1.3+",
+    value: "1.5+",
     label: "Years Experience",
   },
   {

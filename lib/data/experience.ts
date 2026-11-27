@@ -12,7 +12,7 @@ export interface Experience {
 export const experienceData: Experience[] = [
   {
     id: 1,
-    period: "Jun 2025 — Present",
+    period: "Jun 16, 2025 — October 31, 2026",
     current: true,
     title: "Front-End Developer",
     company: "Softvence Agency • Dhaka, Bangladesh",
@@ -37,7 +37,7 @@ export const experienceData: Experience[] = [
   },
   {
     id: 2,
-    period: "Sep 2026 — Present",
+    period: "Sep 01, 2026 — Present",
     title: "Web Development Intern",
     company:
       "Zidio Development-Internship • Remote • Bengaluru, Karnataka, India",
