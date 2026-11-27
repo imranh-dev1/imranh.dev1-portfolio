@@ -29,11 +29,11 @@ export function ExperienceCard({ exp, order, total }: ExperienceCardProps) {
             <span className="absolute top-[7px] -left-[31px] h-3 w-3 rounded-full bg-primary ring-4 ring-primary/20" />
             <span className="timeline__year flex items-center gap-2 text-[.8rem] tracking-[.08em] text-primary">
               {exp.period}
-              {exp.current && (
-                <span className="current-badge rounded-full border border-border bg-primary/15 px-[9px] py-[2px] text-[.65rem] tracking-[.08em] text-primary uppercase">
-                  Current
-                </span>
-              )}
+              {/* {exp.current && (
+                // <span className="current-badge rounded-full border border-border bg-primary/15 px-[9px] py-[2px] text-[.65rem] tracking-[.08em] text-primary uppercase">
+                //   Current
+                // </span>
+              )} */}
             </span>
             <em className="mt-1 block text-[.95rem] text-muted-foreground not-italic">
               {exp.company}
