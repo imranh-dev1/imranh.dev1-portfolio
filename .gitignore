@@ -1,9 +1,0 @@
-node_modules/
-frontend/node_modules/
-.next/
-frontend/.next/
-backend/node_modules/
-.env
-.env.*
-.DS_Store
-*.tsbuildinfo
