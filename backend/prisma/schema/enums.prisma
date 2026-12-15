@@ -1,0 +1,26 @@
+enum AdminRole {
+    ADMIN
+}
+
+enum SkillCategory {
+    FRONTEND
+    BACKEND
+    DATABASE
+    DEVOPS
+    TOOLS
+    SOFT_SKILLS
+    OTHER
+}
+
+enum MessageStatus {
+    UNREAD
+    READ
+    REPLIED
+    ARCHIVED
+}
+
+enum ProjectStatus {
+    DRAFT
+    PUBLISHED
+    ARCHIVED
+}
