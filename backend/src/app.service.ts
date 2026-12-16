@@ -1,5 +1,4 @@
-
-import { Injectable } from "@nestjs/common";
+﻿import { Injectable } from "@nestjs/common";
 
 @Injectable()
 export class AppService {
@@ -20,7 +19,7 @@ export class AppService {
       },
       meta: {
         version: "1.0.0",
-        documentation: "/api/docs",
+        documentation: "/api",
       },
     };
   }

@@ -1,14 +1,14 @@
-"use client"
+﻿"use client"
 
 import Marquee from "react-fast-marquee"
-
 import SkillsCategoriesCards from "./SkillsCategoriesCards"
+import type { Skill } from "@/lib/api/skills"
 
-const MarqueeSlider = () => {
+const MarqueeSlider = ({ skills }: { skills?: Skill[] }) => {
   return (
     <div className="overflow-hidden py-4">
       <Marquee speed={40} gradient={false} pauseOnHover pauseOnClick>
-        <SkillsCategoriesCards />
+        <SkillsCategoriesCards skills={skills} />
       </Marquee>
     </div>
   )

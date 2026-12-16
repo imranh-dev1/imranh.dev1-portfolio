@@ -1,38 +1,59 @@
-"use client"
+﻿"use client"
 
 import { useRef } from "react"
-import { useAppSelector } from "@/lib/hooks"
 import { Leaf } from "@/components/book/Leaf"
 import { Cover } from "@/components/book/faces/Cover"
-import { ExperienceCard } from "@/components/book/faces/ExperienceCard"
+import { ExperienceCard, type ExperienceView } from "@/components/book/faces/ExperienceCard"
 import { Awards } from "@/components/book/faces/Awards"
 import { ContactIntro } from "@/components/book/faces/ContactIntro"
 import { useBookFlip } from "@/hooks/useBookFlip"
+import { useExperiences } from "@/lib/hooks/use-experiences"
+import { experienceData } from "@/lib/data/experience"
+
+function formatPeriod(startDate?: string, endDate?: string | null, isCurrent?: boolean) {
+  if (!startDate) return ""
+  const fmt = (d: string) => new Date(d).toLocaleString("en-US", { month: "short", year: "numeric" })
+  const start = fmt(startDate)
+  const end = isCurrent || !endDate ? "Present" : fmt(endDate)
+  return `${start} - ${end}`
+}
 
 export function Book() {
   const sceneRef = useRef<HTMLDivElement>(null)
   const bookRef = useRef<HTMLDivElement>(null)
   const hintRef = useRef<HTMLParagraphElement>(null)
 
-  const experiences = useAppSelector((state) => state.experience.items)
+  const { data } = useExperiences()
+
+  const experiences: ExperienceView[] = (data && data.length ? data : []).map((e) => ({
+    id: e.id,
+    period: formatPeriod(e.startDate, e.endDate, e.isCurrent),
+    title: e.role,
+    company: [e.company, e.location].filter(Boolean).join(" • "),
+    description: e.description,
+    achievements: e.achievements || [],
+    technologies: e.technologies || [],
+  }))
+
+  const fallback: ExperienceView[] = experienceData.map((e) => ({
+    id: String(e.id),
+    period: e.period,
+    title: e.title,
+    company: e.company,
+    description: e.description,
+    achievements: e.achievements,
+    technologies: e.technologies,
+  }))
+
+  const items = experiences.length ? experiences : fallback
 
   useBookFlip({ sceneRef, bookRef, hintRef })
 
   const leaves: { front: React.ReactNode; back: React.ReactNode }[] = []
-  for (let i = 0; i < experiences.length; i += 2) {
-    const front = (
-      <ExperienceCard
-        exp={experiences[i]}
-        order={i + 1}
-        total={experiences.length}
-      />
-    )
-    const next = experiences[i + 1]
-    const back = next ? (
-      <ExperienceCard exp={next} order={i + 2} total={experiences.length} />
-    ) : (
-      <Awards />
-    )
+  for (let i = 0; i < items.length; i += 2) {
+    const front = <ExperienceCard exp={items[i]} order={i + 1} total={items.length} />
+    const next = items[i + 1]
+    const back = next ? <ExperienceCard exp={next} order={i + 2} total={items.length} /> : <Awards />
     leaves.push({ front, back })
   }
 
@@ -47,12 +68,10 @@ export function Book() {
         id="book"
         ref={bookRef}
       >
-        {/* Static left page: Cover. Never flips — stays open on desktop. */}
         <div className="page page--left-base absolute top-0 left-0 h-full w-(--pw)">
           <Cover />
         </div>
 
-        {/* Static right base page: revealed once every leaf has flipped */}
         <div className="page page--right-base absolute top-0 left-(--pw) z-0 h-full w-(--pw)">
           <ContactIntro />
         </div>
@@ -62,10 +81,8 @@ export function Book() {
         ))}
       </div>
 
-      <p className="scene__hint absolute bottom-5.5 left-1/2 -translate-x-1/2 text-[.7rem] tracking-[.25em] text-muted-foreground uppercase [transition:opacity_.4s]"
-        id="sceneHint"
-        ref={hintRef}>
-        scroll ↓
+      <p className="scene__hint absolute bottom-5.5 left-1/2 -translate-x-1/2 text-[.7rem] tracking-[.25em] text-muted-foreground uppercase [transition:opacity_.4s]" id="sceneHint" ref={hintRef}>
+        scroll
       </p>
     </div>
   )

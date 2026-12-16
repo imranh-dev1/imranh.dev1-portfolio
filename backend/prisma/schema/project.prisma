@@ -2,15 +2,22 @@ model Project {
     id          String @id @default(uuid())
     title       String
     slug        String @unique
-    subtitle    String
-    description String
-
+    category    String
+    overview    String
+    description String?
     imageUrl    String
     liveUrl     String?
+    githubUrl   String?
     githubFront String?
     githubBack  String?
 
-    techStack String[]
+    features     String[]
+    technologies String[]
+    challenges   String?
+    solution     String?
+    stats        Json?
+
+    techStack String[] // legacy/compat
 
     featured Boolean       @default(true)
     status   ProjectStatus @default(PUBLISHED)

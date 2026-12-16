@@ -1,34 +1,33 @@
-
-import { Module } from "@nestjs/common";
+﻿import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { createObserveModule } from "@nestjs/observe";
 
 import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
+import { ProjectsModule } from "./projects/projects.module.js";
+import { ExperiencesModule } from "./experiences/experiences.module.js";
+import { SkillsModule } from "./skills/skills.module.js";
+import { MessagesModule } from "./messages/messages.module.js";
+import { ContentController } from "./common/content.controller.js";
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
-    // Environment configuration
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
-
-    // Application monitoring and observability
+    ConfigModule.forRoot({ isGlobal: true }),
     ObserveModule.forRoot({
       appKey: process.env.OBSERVE_APP_KEY ?? "YOUR_APP_KEY",
       appSecret: process.env.OBSERVE_APP_SECRET ?? "YOUR_APP_SECRET",
       serviceId: "portfolio-backend",
     }),
-
-    // Database connection
     PrismaModule,
+    ProjectsModule,
+    ExperiencesModule,
+    SkillsModule,
+    MessagesModule,
   ],
-
-  controllers: [AppController],
-
+  controllers: [AppController, ContentController],
   providers: [AppService],
 })
-export class AppModule { }
+export class AppModule {}

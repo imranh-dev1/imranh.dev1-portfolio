@@ -4,6 +4,7 @@ model Skill {
     category    SkillCategory
     icon        String?
     proficiency Int?
+    description String?
     order       Int           @default(0)
     featured    Boolean       @default(false)
 
