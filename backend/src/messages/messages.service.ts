@@ -17,4 +17,9 @@ export class MessagesService {
     });
     return { success: true, data: items };
   }
+
+  async remove(id: string) {
+    await this.prisma.message.delete({ where: { id } });
+    return { success: true, message: 'Message deleted' };
+  }
 }

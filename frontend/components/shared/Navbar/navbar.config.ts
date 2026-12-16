@@ -18,32 +18,32 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   {
     label: "Home",
-    href: "#home",
+    href: "/#home",
     icon: Home,
   },
   {
     label: "About",
-    href: "#about",
+    href: "/#about",
     icon: User,
   },
   {
     label: "Skills",
-    href: "#skills",
+    href: "/#skills",
     icon: Code2,
   },
   {
     label: "Experience",
-    href: "#experience",
+    href: "/#experience",
     icon: BriefcaseBusiness,
   },
   {
     label: "Projects",
-    href: "#projects",
+    href: "/projects",
     icon: FolderKanban,
   },
   {
     label: "Contact",
-    href: "#contact",
+    href: "/#contact",
     icon: Mail,
   },
 ]

@@ -13,7 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import type { ProjectView } from "@/app/(public)/Projects/ProjectsSection"
+import type { ProjectView } from "@/lib/project-view"
 
 interface ProjectDetailsDialogProps {
   project: ProjectView | null

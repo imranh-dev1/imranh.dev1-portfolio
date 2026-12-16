@@ -10,6 +10,8 @@ import { ExperiencesModule } from "./experiences/experiences.module.js";
 import { SkillsModule } from "./skills/skills.module.js";
 import { MessagesModule } from "./messages/messages.module.js";
 import { ContentController } from "./common/content.controller.js";
+import { AuthModule } from "./auth/auth.module.js";
+import { ChatModule } from "./chat/chat.module.js";
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -22,6 +24,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: "portfolio-backend",
     }),
     PrismaModule,
+    AuthModule,
+    ChatModule,
     ProjectsModule,
     ExperiencesModule,
     SkillsModule,

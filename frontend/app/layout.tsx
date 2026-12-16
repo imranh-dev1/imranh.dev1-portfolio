@@ -8,6 +8,7 @@ import Navbar from "@/components/shared/Navbar/Navbar"
 import { Providers } from "@/components/Providers"
 import { Toaster } from "@/components/ui/sonner"
 import PortfolioLoaderWrapper from "@/components/loading/portfolio-loader-wrapper"
+import ChatWidget from "@/components/shared/ChatWidget"
 
 const oxaniumHeading = Oxanium({
   subsets: ["latin"],
@@ -86,6 +87,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Navbar />
           <PortfolioLoaderWrapper />
           {children}
+          <ChatWidget />
           <Toaster />
         </Providers>
       </body>

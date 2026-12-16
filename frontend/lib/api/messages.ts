@@ -19,4 +19,5 @@ export const messagesApi = {
   sendContact: async (body: ContactPayload) =>
     api<ApiResponse<Message>>("/contact", { method: "POST", body }),
   list: async () => (await api<ApiResponse<Message[]>>("/messages")).data,
+  remove: async (id: string) => api<ApiResponse<null>>(`/messages/${id}`, { method: "DELETE" }),
 }

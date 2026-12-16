@@ -1,6 +1,7 @@
 ﻿import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
+import * as bcrypt from 'bcryptjs';
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const prisma = new PrismaClient({ adapter } as any);
@@ -292,7 +293,6 @@ const projects = [
 ];
 
 const skills = [
-  // Frontend
   { name: 'React', category: 'FRONTEND' as const, proficiency: 95, order: 1, featured: true },
   { name: 'Next.js', category: 'FRONTEND' as const, proficiency: 90, order: 2, featured: true },
   { name: 'TypeScript', category: 'FRONTEND' as const, proficiency: 92, order: 3, featured: true },
@@ -301,18 +301,15 @@ const skills = [
   { name: 'Shadcn UI', category: 'FRONTEND' as const, proficiency: 90, order: 6, featured: false },
   { name: 'Redux', category: 'FRONTEND' as const, proficiency: 85, order: 7, featured: false },
   { name: 'TanStack Query', category: 'FRONTEND' as const, proficiency: 90, order: 8, featured: false },
-  // Backend
   { name: 'Node.js', category: 'BACKEND' as const, proficiency: 92, order: 1, featured: true },
   { name: 'Express.js', category: 'BACKEND' as const, proficiency: 90, order: 2, featured: true },
   { name: 'NestJS', category: 'BACKEND' as const, proficiency: 82, order: 3, featured: false },
   { name: 'REST API', category: 'BACKEND' as const, proficiency: 92, order: 4, featured: false },
   { name: 'JWT', category: 'BACKEND' as const, proficiency: 92, order: 5, featured: false },
-  // Database
   { name: 'MongoDB', category: 'DATABASE' as const, proficiency: 90, order: 1, featured: true },
   { name: 'PostgreSQL', category: 'DATABASE' as const, proficiency: 85, order: 2, featured: true },
   { name: 'Prisma', category: 'DATABASE' as const, proficiency: 88, order: 3, featured: true },
   { name: 'Mongoose', category: 'DATABASE' as const, proficiency: 88, order: 4, featured: false },
-  // Tools / DevOps
   { name: 'Git', category: 'TOOLS' as const, proficiency: 95, order: 1, featured: true },
   { name: 'GitHub', category: 'TOOLS' as const, proficiency: 95, order: 2, featured: true },
   { name: 'Docker', category: 'DEVOPS' as const, proficiency: 80, order: 1, featured: false },
@@ -365,7 +362,6 @@ const experiences = [
 async function main() {
   console.log('Seeding database...');
 
-  // Projects (upsert by slug)
   for (const p of projects) {
     await prisma.project.upsert({
       where: { slug: p.slug },
@@ -375,20 +371,29 @@ async function main() {
     console.log(`  project: ${p.slug}`);
   }
 
-  // Skills: clear & recreate for clean ordering (idempotent enough for portfolio)
   await prisma.skill.deleteMany({});
   await prisma.skill.createMany({ data: skills as any });
   console.log(`  skills: ${skills.length}`);
 
-  // Experiences: clear & recreate
   await prisma.experience.deleteMany({});
   await prisma.experience.createMany({ data: experiences as any });
   console.log(`  experiences: ${experiences.length}`);
+
+  // Admin (as requested)
+  const adminEmail = 'imranh.dev1@gmial.com'; // as provided
+  const adminPassword = await bcrypt.hash('imran@portfolio', 10);
+  await prisma.admin.upsert({
+    where: { email: adminEmail },
+    update: { password: adminPassword, name: 'Imran Hossain', role: 'ADMIN', isActive: true },
+    create: { email: adminEmail, password: adminPassword, name: 'Imran Hossain', role: 'ADMIN', isActive: true },
+  });
+  console.log(`  admin: ${adminEmail}`);
 
   const counts = {
     projects: await prisma.project.count(),
     skills: await prisma.skill.count(),
     experiences: await prisma.experience.count(),
+    admins: await prisma.admin.count(),
   };
   console.log('Done.', counts);
 }
