@@ -35,7 +35,7 @@ const NavbarMobile = ({ open, activeSection, onNavigate, onClose }: NavbarMobile
                 key={item.href}
                 href={item.href}
                 onClick={() => { if (isHash) onNavigate(section); onClose() }}
-                className={`flex items-center gap-3 rounded-xl px-4 py-3 font-semibold transition duration-300 ${isActive ? "bg-primary/10 text-primary" : "text-white hover:bg-primary/5 hover:text-primary"}`}
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 font-semibold transition duration-300 ${isActive ? "bg-primary/5 text-primary" : "text-white hover:bg-primary/5 hover:text-primary"}`}
               >
                 <Icon size={19} />
                 <span>{item.label}</span>
@@ -43,9 +43,8 @@ const NavbarMobile = ({ open, activeSection, onNavigate, onClose }: NavbarMobile
             )
           })}
 
-          <div className="mt-4 border-t border-border pt-4 flex flex-col gap-2">
-            <Link href="/login" onClick={onClose} className="rounded-xl px-4 py-3 font-semibold text-white hover:bg-primary/5 hover:text-primary">Dashboard / Login</Link>
-            <Button asChild variant="secondary" className="uppercase tracking-wide">
+          <div className="mt-4 border-t border-border pt-4">
+            <Button asChild variant="secondary" className="w-full uppercase tracking-wide">
               <Link href="https://drive.google.com/file/d/13GHWjvyMLDpHR1dQj-YDDPkhhujJM1LL/view?usp=sharing" target="_blank" rel="noopener noreferrer">Download CV</Link>
             </Button>
           </div>

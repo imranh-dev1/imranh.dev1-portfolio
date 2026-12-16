@@ -1,43 +1,142 @@
-﻿import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service.js';
-import type { ChatMessageInput } from './chat.schemas.js';
+﻿import { Injectable, Logger } from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service.js";
+import type { ChatMessageInput } from "./chat.schemas.js";
+import { ChatAiService } from "./chat-ai.service.js";
+import { answerFromDatabase, linksForQuestion } from "./chat-fallback.js";
+import {
+  PortfolioContextService,
+  type PortfolioContext,
+} from "./portfolio-context.service.js";
+import type { ChatLink, ChatMode, ChatMsg, ChatSendResult } from "./chat.types.js";
 
-type ChatMsg = { role: 'user' | 'assistant'; content: string; at: string };
-
-function replyFor(message: string): string {
-  const m = message.toLowerCase();
-  if (m.includes('project')) return "You can explore my projects in the Projects section. I’ve built full-stack apps like DevReview, Rent Nest, Hostel Hub and more. Want details about a specific one?";
-  if (m.includes('skill') || m.includes('stack') || m.includes('tech')) return "I work with React, Next.js, TypeScript, Node.js/NestJS, PostgreSQL, Prisma, MongoDB and more. Check the Skills section for the full list.";
-  if (m.includes('contact') || m.includes('hire') || m.includes('email')) return "You can reach me via the Contact form below, or email me at imranh.dev1@gmial.com.";
-  if (m.includes('experience') || m.includes('work')) return "I’m a Front-End Developer at Softvence Agency and a Web Development Intern at Zidio Development. See the Experience section for details.";
-  if (m.includes('hello') || m.includes('hi') || m.includes('hey')) return "Hi! I'm your portfolio assistant. Ask me about my projects, skills, or experience.";
-  return "Thanks for your message! I'm a simple portfolio assistant. You can ask about my projects, skills, experience, or how to contact me.";
+function normaliseMessages(value: unknown): ChatMsg[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is ChatMsg => {
+    if (typeof item !== "object" || item === null) return false;
+    const candidate = item as Partial<ChatMsg>;
+    return (
+      (candidate.role === "user" || candidate.role === "assistant") &&
+      typeof candidate.content === "string" &&
+      typeof candidate.at === "string"
+    );
+  });
 }
 
 @Injectable()
 export class ChatService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(ChatService.name);
 
-  async send(input: ChatMessageInput) {
-    const now = new Date().toISOString();
-    const userMsg: ChatMsg = { role: 'user', content: input.message, at: now };
-    const botMsg: ChatMsg = { role: 'assistant', content: replyFor(input.message), at: new Date().toISOString() };
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly portfolioContext: PortfolioContextService,
+    private readonly ai: ChatAiService,
+  ) {}
 
-    const existing = await this.prisma.chatConversation.findUnique({ where: { sessionId: input.sessionId } });
-    const prev = (existing?.messages as unknown as ChatMsg[] | null) || [];
-    const messages = [...prev, userMsg, botMsg];
+  async send(input: ChatMessageInput): Promise<{ success: true; data: ChatSendResult }> {
+    const userMsg: ChatMsg = {
+      role: "user",
+      content: input.message,
+      at: new Date().toISOString(),
+    };
 
-    await this.prisma.chatConversation.upsert({
-      where: { sessionId: input.sessionId },
-      update: { messages: messages as any, visitorName: input.visitorName ?? existing?.visitorName, visitorEmail: input.visitorEmail ?? existing?.visitorEmail },
-      create: { sessionId: input.sessionId, visitorName: input.visitorName ?? null, visitorEmail: input.visitorEmail ?? null, messages: messages as any },
-    });
+    let previous: ChatMsg[];
+    let context: PortfolioContext;
 
-    return { success: true, data: { reply: botMsg.content, messages } };
+    try {
+      const [conversation, loadedContext] = await Promise.all([
+        this.prisma.chatConversation.findUnique({
+          where: { sessionId: input.sessionId },
+        }),
+        this.portfolioContext.load(),
+      ]);
+      previous = normaliseMessages(conversation?.messages);
+      context = loadedContext;
+    } catch (error) {
+      this.logger.error("Could not load portfolio context for chat", error as Error);
+      const reply =
+        "I'm having trouble accessing the portfolio database right now. Please try again shortly.";
+      const botMsg: ChatMsg = {
+        role: "assistant",
+        content: reply,
+        at: new Date().toISOString(),
+        mode: "database",
+        error: true,
+      };
+      return {
+        success: true,
+        data: { reply, messages: [userMsg, botMsg], mode: "database", links: [] },
+      };
+    }
+
+    const links: ChatLink[] = linksForQuestion(input.message, context);
+    let reply: string;
+    let mode: ChatMode;
+    let notice: string | undefined;
+
+    if (this.ai.isEnabled()) {
+      try {
+        reply = await this.ai.answer(input.message, context, previous);
+        mode = "ai";
+      } catch (error) {
+        this.logger.warn(
+          `AI provider failed; using database answers instead: ${(error as Error).message}`,
+        );
+        reply = answerFromDatabase(input.message, context);
+        mode = "database";
+        notice = "AI provider unavailable; answered from the portfolio database.";
+      }
+    } else {
+      reply = answerFromDatabase(input.message, context);
+      mode = "database";
+      notice = "AI provider is not configured; answered from the portfolio database.";
+    }
+
+    const assistantMsg: ChatMsg = {
+      role: "assistant",
+      content: reply,
+      at: new Date().toISOString(),
+      ...(links.length ? { links } : {}),
+      mode,
+      ...(notice ? { notice } : {}),
+    };
+    const messages = [...previous, userMsg, assistantMsg];
+
+    try {
+      await this.prisma.chatConversation.upsert({
+        where: { sessionId: input.sessionId },
+        update: {
+          messages: messages as unknown as object,
+          visitorName: input.visitorName ?? undefined,
+          visitorEmail: input.visitorEmail ?? undefined,
+        },
+        create: {
+          sessionId: input.sessionId,
+          visitorName: input.visitorName ?? null,
+          visitorEmail: input.visitorEmail ?? null,
+          messages: messages as unknown as object,
+        },
+      });
+    } catch (error) {
+      // Transcript persistence must not break the answer itself.
+      this.logger.error("Could not persist chat conversation", error as Error);
+    }
+
+    return {
+      success: true,
+      data: { reply, messages, mode, links, ...(notice ? { notice } : {}) },
+    };
   }
 
-  async history(sessionId: string) {
-    const convo = await this.prisma.chatConversation.findUnique({ where: { sessionId } });
-    return { success: true, data: (convo?.messages as unknown as ChatMsg[] | null) || [] };
+  async history(sessionId: string): Promise<{ success: true; data: ChatMsg[] }> {
+    if (!sessionId?.trim()) return { success: true, data: [] };
+    try {
+      const conversation = await this.prisma.chatConversation.findUnique({
+        where: { sessionId },
+      });
+      return { success: true, data: normaliseMessages(conversation?.messages) };
+    } catch (error) {
+      this.logger.error("Could not load chat history", error as Error);
+      return { success: true, data: [] };
+    }
   }
 }

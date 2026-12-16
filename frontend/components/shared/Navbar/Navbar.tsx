@@ -47,9 +47,6 @@ const Navbar = () => {
             <NavbarLogo onClick={() => { setActiveSection("home"); setMobileMenuOpen(false) }} />
             <NavbarDesktop activeSection={activeSection} onNavigate={handleNavigate} />
             <div className="hidden lg:flex items-center gap-2">
-              <Button asChild variant="ghost" size="sm" className="text-white hover:text-primary">
-                <Link href="/login">Dashboard</Link>
-              </Button>
               <Button asChild variant="secondary" size="default" className="tracking-wide uppercase">
                 <Link href="https://drive.google.com/file/d/13GHWjvyMLDpHR1dQj-YDDPkhhujJM1LL/view?usp=sharing" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
                   <DownloadIcon size={18} />

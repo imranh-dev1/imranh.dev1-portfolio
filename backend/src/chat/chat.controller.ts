@@ -1,10 +1,14 @@
-﻿import { Body, Controller, Get, Post, Query } from '@nestjs/common';
-import { ChatService } from './chat.service.js';
-import { chatMessageSchema } from './chat.schemas.js';
-import type { ChatMessageInput } from './chat.schemas.js';
-import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+﻿import { Body, Controller, Get, Post, Query } from "@nestjs/common";
+import { ChatService } from "./chat.service.js";
+import {
+  chatHistoryQuerySchema,
+  chatMessageSchema,
+  type ChatHistoryQuery,
+  type ChatMessageInput,
+} from "./chat.schemas.js";
+import { ZodValidationPipe } from "../common/zod-validation.pipe.js";
 
-@Controller('chat')
+@Controller("chat")
 export class ChatController {
   constructor(private readonly chat: ChatService) {}
 
@@ -13,8 +17,10 @@ export class ChatController {
     return this.chat.send(body);
   }
 
-  @Get('history')
-  history(@Query('sessionId') sessionId: string) {
-    return this.chat.history(sessionId || '');
+  @Get("history")
+  history(
+    @Query(new ZodValidationPipe(chatHistoryQuerySchema)) query: ChatHistoryQuery,
+  ) {
+    return this.chat.history(query.sessionId);
   }
 }

@@ -379,13 +379,35 @@ async function main() {
   await prisma.experience.createMany({ data: experiences as any });
   console.log(`  experiences: ${experiences.length}`);
 
-  // Admin (as requested)
+  // Admin / portfolio owner (login email kept exactly as provided).
+  // The public profile fields mirror the portfolio site's existing content and
+  // are the authoritative source for the database-backed chatbot.
   const adminEmail = 'imranh.dev1@gmial.com'; // as provided
   const adminPassword = await bcrypt.hash('imran@portfolio', 10);
+  const profile = {
+    name: 'Imran Hossain',
+    role: 'ADMIN' as const,
+    isActive: true,
+    headline: 'Full Stack Developer',
+    bio: `I'm Imran Hossain, a full stack developer focused on building fast, responsive, and user-friendly web applications. I enjoy turning ideas into real products using modern technologies and clean development practices. My journey started with curiosity about how websites work, and over time it grew into a passion for creating modern web applications. I work with React, Next.js, TypeScript, Node.js, Express, Prisma, PostgreSQL, and MongoDB to build scalable and maintainable solutions. Whether it's a portfolio website, dashboard, e-commerce platform, or SaaS application, I focus on performance, accessibility, SEO, and great user experience. My goal is to write code that is not only functional but also clean, maintainable, and production-ready.`,
+    contactEmail: 'imranh.dev1@gmail.com',
+    phone: '+88 01646-048556',
+    whatsapp: 'https://wa.me/8801646048556',
+    location: 'Bangladesh',
+    githubUrl: 'https://github.com/imranh-dev1',
+    linkedinUrl: 'https://www.linkedin.com/in/imranh-dev1',
+    twitterUrl: 'https://x.com/imranh_dev1',
+    facebookUrl: 'https://www.facebook.com/imranh.dev1',
+    services: [
+      'Pixel-Perfect UI: Crafting beautiful, intuitive, and highly polished user interfaces that provide an exceptional user experience.',
+      'Scalable Backend: Building robust, efficient, and secure server-side logic and RESTful APIs that can grow with your product.',
+      'Clean Code: Writing professional, well-structured, and documented code that is easy to understand, test, and maintain.',
+    ],
+  };
   await prisma.admin.upsert({
     where: { email: adminEmail },
-    update: { password: adminPassword, name: 'Imran Hossain', role: 'ADMIN', isActive: true },
-    create: { email: adminEmail, password: adminPassword, name: 'Imran Hossain', role: 'ADMIN', isActive: true },
+    update: { ...profile, password: adminPassword },
+    create: { email: adminEmail, ...profile, password: adminPassword },
   });
   console.log(`  admin: ${adminEmail}`);
 
