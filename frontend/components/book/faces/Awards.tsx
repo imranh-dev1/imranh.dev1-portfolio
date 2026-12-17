@@ -10,7 +10,7 @@ export function Awards() {
 
   return (
     <section
-      className="face face--awards relative flex h-full w-full flex-col overflow-hidden [background-image:var(--face-awards)] p-[clamp(24px,3.6vw,44px)]"
+      className="face face--awards relative flex h-full w-full flex-col overflow-hidden bg-(--face-experience) p-[clamp(24px,3.6vw,44px)]"
       id="awards"
     >
       <div
