@@ -221,7 +221,7 @@ export default function ChatWidget() {
             aria-live="polite"
             aria-relevant="additions"
             aria-label="Chat messages"
-            className="flex-1 space-y-4 overflow-y-auto px-3 py-4 sm:px-4"
+            className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-4 sm:px-4 [scrollbar-gutter:stable]"
           >
             {loadingHistory && (
               <div className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">

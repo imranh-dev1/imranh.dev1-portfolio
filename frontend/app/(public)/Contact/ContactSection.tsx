@@ -175,7 +175,7 @@ export default function ContactSection() {
                 </div>
                 <div className="space-y-2">
                   <label htmlFor="email" className="text-sm font-medium">Email Address</label>
-                  <input id="email" name="email" type="email" value={formData.email} onChange={handleChange} placeholder="john@example.com" required disabled={sendMessage.isPending} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} className={`h-11 ${inputClass(!!errors.name)}`} />
+                  <input id="email" name="email" type="email" value={formData.email} onChange={handleChange} placeholder="john@example.com" required disabled={sendMessage.isPending} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} className={`h-11 ${inputClass(!!errors.email)}`} />
                   {errors.email && <p id="email-error" className="text-xs text-destructive">{errors.email}</p>}
                 </div>
               </div>

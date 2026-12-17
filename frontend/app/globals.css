@@ -234,7 +234,27 @@ a {
   }
 }
 
-/* ---------- Book face scrollbars ---------- */
+/* ---------- Scrollbars (match site primary color) ---------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Book face scrollbars (same theme) */
 .face {
   scrollbar-width: thin;
   scrollbar-color: var(--accent) transparent;

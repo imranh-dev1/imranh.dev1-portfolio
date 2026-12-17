@@ -35,10 +35,8 @@ const NavbarDesktop = ({ activeSection, onNavigate }: NavbarDesktopProps) => {
                 <Link
                   href={item.href}
                   onClick={() => { if (isHash) onNavigate(section) }}
-                  className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold transition duration-300 ${
-                    isActive
-                      ? "!hover:bg-secondary text-primary"
-                      : "!hover:bg-secondary text-white hover:text-primary"
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold transition duration-300 hover:bg-secondary hover:text-primary ${
+                    isActive ? "text-primary" : "text-white"
                   }`}
                 >
                   <Icon size={17} />
