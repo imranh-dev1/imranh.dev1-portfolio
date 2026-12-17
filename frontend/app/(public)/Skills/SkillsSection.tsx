@@ -1,24 +1,33 @@
 ﻿"use client"
 
+import { useEffect } from "react"
 import { Code, Database, Minus } from "lucide-react"
 import { MdBuild } from "react-icons/md"
 import SkillCategories from "./SkillCategories"
 import MarqueeSlider from "./MarqueeSlider"
 import SectionHeader from "@/components/shared/SectionHeader/SectionHeader"
 import { useSkills } from "@/lib/hooks/use-skills"
+import { refreshScrollTriggers } from "@/lib/scroll-trigger"
 import { toSkillView } from "./skill-icons"
 import type { Skill } from "@/lib/api/skills"
 
+const marqueeOnlySkills = new Set(["frontend development", "tools & technologies", "tools and technologies"])
+
 function groupSkills(skills: Skill[]) {
-  const frontend = skills.filter((s) => s.category === "FRONTEND").map(toSkillView)
-  const backend = skills.filter((s) => ["BACKEND", "DATABASE"].includes(s.category)).map(toSkillView)
-  const tools = skills.filter((s) => ["TOOLS", "DEVOPS", "OTHER", "SOFT_SKILLS"].includes(s.category)).map(toSkillView)
+  const barSkills = skills.filter((s) => !marqueeOnlySkills.has(s.name.trim().toLowerCase()))
+  const frontend = barSkills.filter((s) => s.category === "FRONTEND").map(toSkillView)
+  const backend = barSkills.filter((s) => ["BACKEND", "DATABASE"].includes(s.category)).map(toSkillView)
+  const tools = barSkills.filter((s) => ["TOOLS", "DEVOPS", "OTHER", "SOFT_SKILLS"].includes(s.category)).map(toSkillView)
   return { frontend, backend, tools }
 }
 
 const SkillsSection = () => {
   const { data, isLoading, isError } = useSkills()
   const grouped = groupSkills(data ?? [])
+
+  useEffect(() => {
+    if (!isLoading) refreshScrollTriggers()
+  }, [data, isLoading])
 
   return (
     <section id="skills" className="container mx-auto scroll-mt-24 px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 2xl:px-0 pt-24">

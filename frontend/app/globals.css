@@ -168,7 +168,6 @@
 
   --pw: 520px;
   --ph: 660px;
-  --book-scale: 1;
 
   --scene-bg: radial-gradient(120% 80% at 50% 30%, #18181d 0%, var(--bg) 70%);
   --book-shadow: 0 40px 60px rgba(0, 0, 0, 0.55);

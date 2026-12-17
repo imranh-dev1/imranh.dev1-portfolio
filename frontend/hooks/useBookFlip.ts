@@ -2,18 +2,22 @@
 
 import { useEffect, type RefObject } from "react"
 import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
 import Lenis from "lenis"
-
-let pluginRegistered = false
+import { getScrollTrigger, refreshScrollTriggers } from "@/lib/scroll-trigger"
 
 interface UseBookFlipRefs {
   sceneRef: RefObject<HTMLDivElement | null>
   bookRef: RefObject<HTMLDivElement | null>
   hintRef: RefObject<HTMLParagraphElement | null>
+  /** Change this when async content above the scene can change page height. */
+  refreshKey?: string | number
 }
 
 const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
+
+/** Base page size from globals.css; scaling uses CSS vars, not transforms. */
+const BASE_PW = 520
+const BASE_PH = 660
 
 /**
  * Direct port of the original script.js: Lenis smooth scroll + GSAP
@@ -21,12 +25,9 @@ const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
  * full spread and flips each `.leaf`; mobile collapses every face into a
  * full-screen page and flips one at a time (see globals.css @media block).
  */
-export function useBookFlip({ sceneRef, bookRef, hintRef }: UseBookFlipRefs) {
+export function useBookFlip({ sceneRef, bookRef, hintRef, refreshKey }: UseBookFlipRefs) {
   useEffect(() => {
-    if (!pluginRegistered) {
-      gsap.registerPlugin(ScrollTrigger)
-      pluginRegistered = true
-    }
+    const ScrollTrigger = getScrollTrigger()
 
     const scene = sceneRef.current
     const book = bookRef.current
@@ -78,13 +79,20 @@ export function useBookFlip({ sceneRef, bookRef, hintRef }: UseBookFlipRefs) {
     }
 
     function fitBook() {
-      const bw = book!.offsetWidth || 880
-      const bh = book!.offsetHeight || 660
       const s = Math.min(
-        (window.innerWidth * 0.92) / bw,
-        (window.innerHeight * 0.9) / bh
+        (window.innerWidth * 0.92) / (BASE_PW * 2),
+        (window.innerHeight * 0.9) / BASE_PH
       )
-      root.style.setProperty("--book-scale", Math.min(s, 1.2).toFixed(4))
+      const scale = Math.min(s, 1.2)
+      root.style.setProperty("--pw", `${(BASE_PW * scale).toFixed(2)}px`)
+      root.style.setProperty("--ph", `${(BASE_PH * scale).toFixed(2)}px`)
+      ScrollTrigger.refresh()
+    }
+
+    function resetBookSize() {
+      root.style.removeProperty("--pw")
+      root.style.removeProperty("--ph")
+      ScrollTrigger.refresh()
     }
 
     const mm = gsap.matchMedia()
@@ -109,7 +117,7 @@ export function useBookFlip({ sceneRef, bookRef, hintRef }: UseBookFlipRefs) {
       return () => {
         st.kill()
         window.removeEventListener("resize", fitBook)
-        root.style.setProperty("--book-scale", "1")
+        resetBookSize()
         leaves.forEach((leaf, i) => {
           leaf.style.transform = ""
           leaf.style.zIndex = ""
@@ -152,9 +160,7 @@ export function useBookFlip({ sceneRef, bookRef, hintRef }: UseBookFlipRefs) {
         }
       }
 
-      fitBook()
       applyFlipMobile(0)
-      window.addEventListener("resize", fitBook)
 
       const stM = ScrollTrigger.create({
         trigger: scene,
@@ -170,8 +176,6 @@ export function useBookFlip({ sceneRef, bookRef, hintRef }: UseBookFlipRefs) {
 
       return () => {
         stM.kill()
-        window.removeEventListener("resize", fitBook)
-        root.style.setProperty("--book-scale", "1")
         pages.forEach((p) => {
           p.style.transform = ""
           p.style.zIndex = ""
@@ -179,7 +183,7 @@ export function useBookFlip({ sceneRef, bookRef, hintRef }: UseBookFlipRefs) {
       }
     })
 
-    const onLoad = () => ScrollTrigger.refresh()
+    const onLoad = () => refreshScrollTriggers()
     window.addEventListener("load", onLoad)
 
     return () => {
@@ -191,4 +195,9 @@ export function useBookFlip({ sceneRef, bookRef, hintRef }: UseBookFlipRefs) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    if (refreshKey === undefined) return
+    refreshScrollTriggers()
+  }, [refreshKey])
 }

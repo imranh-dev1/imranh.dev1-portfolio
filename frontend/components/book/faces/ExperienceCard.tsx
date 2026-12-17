@@ -1,8 +1,14 @@
-﻿export type ExperienceView = {
+﻿import { BriefcaseBusiness, CalendarDays, MapPin, Minus } from "lucide-react"
+import { iconForSkill } from "@/app/(public)/Skills/skill-icons"
+
+export type ExperienceView = {
   id: string
   period: string
   title: string
   company: string
+  employmentType?: string
+  location?: string
+  companyLogo?: string
   description: string
   achievements: string[]
   technologies: string[]
@@ -14,47 +20,127 @@ interface ExperienceCardProps {
   total: number
 }
 
-export function ExperienceCard({ exp, order, total }: ExperienceCardProps) {
+function companyInitials(company: string) {
+  const words = company
+    .split(/[\s,]+/)
+    .filter((word) => word && !/^(the|and|it|bd|inc|ltd)$/i.test(word))
   return (
-    <section className="face face--experience flex h-full w-full flex-col overflow-hidden bg-(--face-experience) p-[clamp(24px,3.6vw,44px)]" id={`experience-${exp.id}`}>
-      <header className="shrink-0">
-        <p className="kicker text-[.75rem] tracking-[.24em] text-primary uppercase">
-          {String(order).padStart(2, "0")} / {String(total).padStart(2, "0")} — Journey
+    words
+      .slice(0, 2)
+      .map((word) => word[0])
+      .join("") || "CO"
+  ).toUpperCase()
+}
+
+export function ExperienceCard({ exp, order, total }: ExperienceCardProps) {
+  const page = `${String(order).padStart(2, "0")} / ${String(total).padStart(2, "0")}`
+
+  return (
+    <section
+      className="face face--experience relative flex h-full w-full flex-col overflow-hidden bg-(--face-experience) p-[clamp(24px,3.6vw,44px)]"
+      id={`experience-${exp.id}`}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 -right-20 size-56 rounded-full bg-primary/10 blur-3xl"
+      />
+
+      <header className="relative shrink-0">
+        <div className="flex items-center gap-1 text-sm font-semibold tracking-[0.12em] text-primary uppercase">
+          <Minus size={20} strokeWidth={3} className="text-primary" />
+          <span>{page} - Experience</span>
+        </div>
+
+        <h2 className="mt-3 text-[26px] leading-[1.15] font-bold text-white">
+          {exp.title}
+        </h2>
+
+        <div className="mt-4 flex items-center gap-3">
+          <div
+            className="flex size-12 shrink-0 items-center justify-center rounded-xl border-[0.3px] border-primary/50 bg-primary/10 text-base font-bold text-primary [background-position:center] [background-size:cover]"
+            style={
+              exp.companyLogo
+                ? { backgroundImage: `url(${exp.companyLogo})` }
+                : undefined
+            }
+          >
+            {exp.companyLogo ? "" : companyInitials(exp.company)}
+          </div>
+
+          <div className="min-w-0">
+            <p className="truncate text-[18px] font-semibold text-primary">
+              {exp.company}
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm leading-6 text-muted-foreground">
+              {exp.employmentType ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <BriefcaseBusiness className="size-4 text-primary" />
+                  {exp.employmentType}
+                </span>
+              ) : null}
+              {exp.location ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="size-4 text-primary" />
+                  {exp.location}
+                </span>
+              ) : null}
+            </div>
+          </div>
+        </div>
+
+        <p className="mt-2 flex items-center gap-2 text-sm leading-6 text-muted-foreground">
+          <CalendarDays className="size-4 text-primary" />
+          {exp.period}
         </p>
-        <h2 className="face__title mt-3 text-[clamp(1rem,2.4vw,1.4rem)] leading-[1.05] font-bold tracking-[-.02em] text-foreground">{exp.title}</h2>
-        <span className="mt-5 block h-px w-14 bg-primary" />
+
+        <span className="mt-5 block h-px w-full bg-primary/30" />
       </header>
 
-      <div className="mt-6 flex-1 overflow-y-auto pr-1">
-        <ol className="timeline list-none border-l-2 border-border pl-[26px]">
-          <li className="relative">
-            <span className="absolute top-[7px] -left-[31px] h-3 w-3 rounded-full bg-primary ring-4 ring-primary/20" />
-            <span className="timeline__year flex items-center gap-2 text-[.8rem] tracking-[.08em] text-primary">{exp.period}</span>
-            <em className="mt-1 block text-[.95rem] text-muted-foreground not-italic">{exp.company}</em>
-            <p className="timeline__desc mt-2.5 text-justify text-[.92rem] leading-[1.6] text-muted-foreground">{exp.description}</p>
+      <div className="relative mt-5 flex-1 overflow-y-auto pr-2">
+        <p className="text-sm leading-6 text-muted-foreground">
+          {exp.description}
+        </p>
 
-            {exp.achievements.length > 0 && (
-              <ul className="timeline__achievements mt-4 grid list-none gap-[8px]">
-                {exp.achievements.map((achievement) => (
-                  <li className="relative flex gap-2.5 text-[.88rem] leading-[1.55] text-foreground" key={achievement}>
-                    <span className="mt-[3px] flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-[4px] bg-primary/15 text-[9px] font-bold text-primary">•</span>
-                    {achievement}
-                  </li>
-                ))}
-              </ul>
-            )}
+        <div className="mt-5 flex items-center gap-1 text-sm font-semibold tracking-[0.12em] text-primary uppercase">
+          <Minus size={16} strokeWidth={3} />
+          <span>Key contributions</span>
+        </div>
 
-            {exp.technologies.length > 0 && (
-              <div className="tech-tags mt-4 flex flex-wrap gap-[6px]">
-                {exp.technologies.map((tech) => (
-                  <span className="tech-tag rounded-full border border-border bg-(--panel-2) px-[10px] py-1 text-[.72rem] tracking-[.02em] text-muted-foreground" key={tech}>
-                    {tech}
+        {exp.achievements.length > 0 ? (
+          <ul className="mt-3 space-y-2">
+            {exp.achievements.map((achievement) => (
+              <li
+                className="flex gap-3 text-sm leading-6 text-muted-foreground"
+                key={achievement}
+              >
+                <span className="mt-[11px] size-1.5 shrink-0 rounded-full bg-primary" />
+                <span>{achievement}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {exp.technologies.length > 0 ? (
+          <>
+            <div className="mt-5 flex items-center gap-1 text-sm font-semibold tracking-[0.12em] text-primary uppercase">
+              <Minus size={16} strokeWidth={3} />
+              <span>Tech stack</span>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {exp.technologies.map((tech) => (
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-sm text-primary"
+                  key={tech}
+                >
+                  <span className="inline-flex items-center text-base leading-none [&>svg]:size-4">
+                    {iconForSkill(tech)}
                   </span>
-                ))}
-              </div>
-            )}
-          </li>
-        </ol>
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </>
+        ) : null}
       </div>
     </section>
   )
