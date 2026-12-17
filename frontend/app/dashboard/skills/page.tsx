@@ -5,7 +5,7 @@ import { skillsApi, type Skill } from "@/lib/api/skills"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 
-const empty = { name: "", category: "FRONTEND" as const, proficiency: 80, order: 0, featured: false }
+const empty = { name: "", category: "FRONTEND" as const, proficiency: 80, order: 0, featured: false, description: "" }
 
 export default function DashboardSkillsPage() {
   const [items, setItems] = useState<Skill[]>([])
@@ -25,7 +25,7 @@ export default function DashboardSkillsPage() {
     } catch (err: any) { toast.error(err?.data?.message || "Save failed") }
   }
 
-  const edit = (s: Skill) => { setEditing(s.id); setForm({ name: s.name, category: s.category, proficiency: s.proficiency ?? 80, order: s.order, featured: s.featured }) }
+  const edit = (s: Skill) => { setEditing(s.id); setForm({ name: s.name, category: s.category, proficiency: s.proficiency ?? 80, order: s.order, featured: s.featured, description: s.description ?? "" }) }
   const remove = async (id: string) => { if (!confirm("Delete this skill?")) return; await skillsApi.remove(id); toast.success("Deleted"); load() }
 
   return (
@@ -42,6 +42,7 @@ export default function DashboardSkillsPage() {
           <input className="input" type="number" placeholder="Order" value={form.order} onChange={e => setForm({ ...form, order: e.target.value })} />
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!form.featured} onChange={e => setForm({ ...form, featured: e.target.checked })} /> Featured</label>
         </div>
+        <textarea className="input min-h-24" placeholder="Description (shown in marquee slider cards), e.g. Writing maintainable, type-safe, and scalable applications using modern TypeScript." value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
         <div className="flex gap-2">
           <Button type="submit">{editing ? "Update" : "Create"} skill</Button>
           {editing && <Button type="button" variant="secondary" onClick={() => { setEditing(null); setForm(empty) }}>Cancel</Button>}
