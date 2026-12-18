@@ -1,7 +1,7 @@
 ﻿import { Injectable, Logger } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import type { ChatMessageInput } from "./chat.schemas.js";
-import { ChatAiService } from "./chat-ai.service.js";
+import { ChatAiService, ChatAiError } from "./chat-ai.service.js";
 import { answerFromDatabase, linksForQuestion } from "./chat-fallback.js";
 import {
   PortfolioContextService,
@@ -78,12 +78,22 @@ export class ChatService {
         reply = await this.ai.answer(input.message, context, previous);
         mode = "ai";
       } catch (error) {
-        this.logger.warn(
-          `AI provider failed; using database answers instead: ${(error as Error).message}`,
-        );
+        const err = error as Error;
+        this.logger.warn(`AI provider failed; using database answers instead: ${err.message}`);
+
+        const aiError = error instanceof ChatAiError ? error : undefined;
+        if (aiError?.kind === "timeout") {
+          notice = "The AI provider took too long to respond; answered from the portfolio database.";
+        } else if (aiError?.kind === "rate_limit") {
+          notice = "The AI provider is rate-limited right now; answered from the portfolio database.";
+        } else if (aiError?.kind === "auth") {
+          notice = "The AI provider is not available right now; answered from the portfolio database.";
+        } else {
+          notice = "AI provider unavailable; answered from the portfolio database.";
+        }
+
         reply = answerFromDatabase(input.message, context);
         mode = "database";
-        notice = "AI provider unavailable; answered from the portfolio database.";
       }
     } else {
       reply = answerFromDatabase(input.message, context);

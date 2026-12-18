@@ -253,6 +253,34 @@ a {
   background: transparent;
 }
 
+/* Chatbot message scrollbar (smooth and usable) */
+.chat-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) transparent;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chat-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.chat-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px 0;
+}
+
+.chat-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--primary), rgba(19, 187, 255, 0.45));
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+.chat-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
 /* Book face scrollbars (same theme) */
 .face {
   scrollbar-width: thin;
